@@ -1,11 +1,14 @@
-const { Schema: CSchema, model: CModel } = require('mongoose');
+// Cart.js
+import mongoose from 'mongoose';
 
-const cartSchema = new CSchema({
-  user: { type: CSchema.Types.ObjectId, ref: 'User', required: true },
+const { Schema, model } = mongoose;
+
+const cartSchema = new Schema({
+  user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   items: [{ 
-    product: { type: CSchema.Types.ObjectId, ref: 'Product' }, 
+    product: { type: Schema.Types.ObjectId, ref: 'Product' }, 
     quantity: { type: Number, default: 1 } 
   }]
 }, { timestamps: true });
 
-module.exports = CModel('Cart', cartSchema);
+export default model('Cart', cartSchema);

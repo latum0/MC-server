@@ -1,7 +1,8 @@
-const Cart = require('../models/Cart');
-const Product = require('../models/Product');
+// cartController.js
+import Cart from '../models/Cart.js';
+import Product from '../models/Product.js';
 
-exports.addToCart = async (req, res) => {
+export const addToCart = async (req, res) => {
   const { productId, quantity = 1 } = req.body;
   const userId = req.user?.id || '65d5f8a1e3f7a8c1f0d3f7a8'; // Temporary hardcoded user
 
@@ -45,7 +46,7 @@ exports.addToCart = async (req, res) => {
   }
 };
 
-exports.getCart = async (req, res) => {
+export const getCart = async (req, res) => {
   const userId = req.user?.id || '65d5f8a1e3f7a8c1f0d3f7a8'; // Temporary hardcoded user
 
   try {
@@ -63,7 +64,7 @@ exports.getCart = async (req, res) => {
   }
 };
 
-exports.removeFromCart = async (req, res) => {
+export const removeFromCart = async (req, res) => {
   const { productId } = req.body;
   const userId = req.user?.id || '65d5f8a1e3f7a8c1f0d3f7a8'; // Temporary hardcoded user
 
