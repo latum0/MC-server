@@ -1,11 +1,23 @@
-const { Schema: OSchema, model: OModel } = require('mongoose');
+// models/Order.js
+import mongoose from 'mongoose';
 
-const orderSchema = new OSchema({
-  user: { type: OSchema.Types.ObjectId, ref: 'User', required: true },
-  items: [{ product: { type: OSchema.Types.ObjectId, ref: 'Product' }, seller: { type: OSchema.Types.ObjectId, ref: 'User' }, quantity: Number, priceAtPurchase: Number }],
-  totalAmount: Number,
-  status: { type: String, enum: ['Pending','Paid','Shipped','Delivered','Cancelled'], default: 'Pending' },
-  payment: { type: OSchema.Types.ObjectId, ref: 'Payment' }
+const orderSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  items: [{
+    product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+    quantity: { type: Number, required: true },
+    price: { type: Number, required: true }
+  }],
+  totalAmount: { type: Number, required: true },
+  status: { 
+    type: String, 
+    enum: ['pending', 'processing', 'shipped', 'delivered', 'cancelled'],
+    default: 'pending'
+  },
+  payment: {
+    method: { type: String, enum: ['credit_card', 'paypal', 'bank_transfer'] },
+    status: { type: String, enum: ['pending', 'completed', 'failed'], default: 'pending' }
+  }
 }, { timestamps: true });
 
-module.exports = OModel('Order', orderSchema);
+export default mongoose.model('Order', orderSchema);
