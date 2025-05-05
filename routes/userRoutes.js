@@ -1,23 +1,15 @@
+// routes/userRoutes.js
 import express from 'express';
-import User from '../models/User.js';
+import { loginUser, registerUser, getAllUsers, updateUserStatus } from '../controllers/userController.js';
+
+// Importer les fonctions avec export nommé
 
 const router = express.Router();
+// Ajoutez cette nouvelle route PUT
+router.put('/:id', updateUserStatus);
+router.post('/login', loginUser); // Route pour la connexion
+router.post('/signup', registerUser); // Route pour l'inscription
+router.get('/clients', getAllUsers); // <-- route pour récupérer les clients
 
-// Get all sellers
-router.get('/sellers', async (req, res) => {
-  try {
-    const sellers = await User.find({ role: 'seller' }).select('-passwordHash');
-    res.json({
-      success: true,
-      count: sellers.length,
-      data: sellers
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Server Error'
-    });
-  }
-});
 
 export default router;

@@ -17,8 +17,9 @@ const productSchema = new mongoose.Schema(
     },
     description: {
       type: String,
-      required: [true, 'Product description is required'],
-      trim: true,
+      required: false,  // Pas obligatoire
+      trim: true,       // Supprimer les espaces avant et après
+      default: null,    // Permettre une valeur par défaut à null
     },
 
     // Pricing Details
