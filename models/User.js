@@ -1,4 +1,5 @@
-const { Schema, model } = require('mongoose');
+import mongoose from 'mongoose';
+const { Schema, model } = mongoose;
 
 const userSchema = new Schema({
   name: { type: String, required: true },
@@ -13,4 +14,6 @@ const userSchema = new Schema({
   }
 }, { timestamps: true });
 
-module.exports = model('User', userSchema);
+// Use ES module export
+const User = model('User', userSchema);
+export default User;

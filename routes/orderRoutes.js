@@ -1,13 +1,9 @@
-const router = require('express').Router();
-const auth = require('../middlewares/auth');
-const {
-  placeOrder,
-  getOrders,
-  getOrderById
-} = require('../controllers/orderController');
+import express from 'express';
+import { getSellerOrders } from '../controllers/orderController.js';
 
-router.post('/', auth, placeOrder);
-router.get('/', auth, getOrders);
-router.get('/:id', auth, getOrderById);
+const router = express.Router();
 
-module.exports = router;
+// GET /api/orders/seller/680becbed8e2df4e5773466c
+router.get('/seller/:sellerId', getSellerOrders);
+
+export default router;

@@ -3,6 +3,12 @@ import mongoose from 'mongoose';
 const productSchema = new mongoose.Schema(
   {
     // General Product Information
+
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'User reference is required']
+    },
     name: {
       type: String,
       required: [true, 'Product name is required'],
