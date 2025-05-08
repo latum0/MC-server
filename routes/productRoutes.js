@@ -1,4 +1,8 @@
+// routes/productRoutes.js
+
 import express from 'express';
+
+// ✅ Make sure these imports match exactly what's exported
 import {
   createProduct,
   deleteProduct,
@@ -10,22 +14,11 @@ import {
 
 const router = express.Router();
 
-// Get all products (with optional category filter)
 router.get('/', getProducts);
-
-// Get products by seller ID
-router.get('/seller/:sellerId', getProductsBySeller);
-
-// Get single product by ID
+router.get('/seller/:sellerId', getProductsBySeller); // Will be updated later
 router.get('/:id', getProductById);
-
-// Create new product
 router.post('/', createProduct);
-
-// Update product
 router.put('/:id', updateProduct);
-
-// Delete product
 router.delete('/:id', deleteProduct);
 
 export default router;
