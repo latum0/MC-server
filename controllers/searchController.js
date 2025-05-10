@@ -1,23 +1,21 @@
-// searchController.js
-import Product from '../models/Product.js'; // Import the Product model
+import Product from '../models/Product.js';
 
 // Controller function to handle product search
 export const searchProducts = async (req, res) => {
   try {
     const query = req.query.q; // Get the search query from the URL
     if (!query) {
-      return res.status(200).json({ success: true, data: [] }); // Return empty array for no query
+      return res.status(200).json({ success: true, data: [] });
     }
-
-    const regex = new RegExp(query, 'i'); // Case-insensitive regex
+    const regex = new RegExp(query, 'i'); // case-insensitive regex
 
     // Find products matching the query in name or description
     const products = await Product.find({
       $or: [
-        { name: { $regex: regex } }, // Match query in the "name" field
-        { description: { $regex: regex } } // Match query in the "description" field
+        { name: { $regex: regex } },
+        { description: { $regex: regex } }
       ]
-    }).limit(5); // Limit to 5 results for recommendations
+    }).limit(5);
 
     res.status(200).json({ success: true, data: products });
   } catch (error) {

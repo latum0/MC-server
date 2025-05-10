@@ -1,4 +1,3 @@
-// server.js
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
@@ -24,9 +23,13 @@ app.use(cors({
 app.use(cookieParser());
 app.use(express.json());
 
+// Mount routes
 app.use("/api/users", userRoutes);
+
+// Mount searchRoutes FIRST on /api/products/search so it won't be caught by productRoutes below.
+app.use("/api/products/search", searchRoutes);
+
 app.use("/api/products", productRoutes);
-app.use("/api", searchRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/auth", authRoutes);

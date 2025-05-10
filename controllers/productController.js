@@ -28,7 +28,6 @@ export const getProductsBySeller = async (req, res) => {
 
     const products = await Product.find({ user: sellerId }).populate("user", "name email");
 
-    // Instead of returning 404, return an empty array.
     return res.status(200).json({ success: true, data: products });
   } catch (error) {
     console.error("Error getting seller products:", error.message);
@@ -110,7 +109,6 @@ export const createProduct = async (req, res) => {
   } catch (error) {
     console.error("Product creation error:", error);
 
-    // Handle validation errors
     if (error.name === "ValidationError") {
       const messages = Object.values(error.errors).map((err) => err.message);
       return res.status(400).json({
@@ -120,7 +118,6 @@ export const createProduct = async (req, res) => {
       });
     }
 
-    // Handle duplicate key errors
     if (error.code === 11000) {
       return res.status(400).json({
         success: false,
@@ -205,9 +202,7 @@ export const deleteProduct = async (req, res) => {
 
     await Product.findByIdAndDelete(id);
 
-    res
-      .status(200)
-      .json({ success: true, message: "Product deleted successfully" });
+    res.status(200).json({ success: true, message: "Product deleted successfully" });
   } catch (error) {
     console.error("Error deleting product:", error.message);
     res.status(500).json({ success: false, message: "Server error" });
