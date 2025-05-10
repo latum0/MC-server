@@ -11,10 +11,17 @@ import {
 } from '../controllers/orderController.js';
 import { auth } from '../middlewares/auth.js';
 
-const router = express.Router();
 
 // Create a new order (buyer creates an order)
 router.post('/', auth, createOrder);
+import { getSellerOrders , getAllOrders } from '../controllers/orderController.js';
+
+const router = express.Router();
+
+// GET /api/orders/seller/680becbed8e2df4e5773466c
+
+router.get('/', getAllOrders); 
+router.get('/seller/:sellerId', getSellerOrders);
 
 // Get all orders (admin use)
 router.get('/', auth, getAllOrders);

@@ -81,13 +81,10 @@ export const getSellerOrders = async (req, res) => {
   }
 };
 
-/**
- * Get orders for the currently authenticated buyer.
- */
-export const getBuyerOrders = async (req, res) => {
+// orderController.js
+export const getAllOrders = async (req, res) => {
   try {
-    const buyerId = req.user._id;
-    const orders = await Order.find({ user: buyerId })
+    const orders = await Order.find({})
       .populate('user', 'name email')
       .populate('items.product', 'name price images')
       .populate('items.seller', 'name email');
@@ -95,125 +92,13 @@ export const getBuyerOrders = async (req, res) => {
     res.status(200).json({
       success: true,
       count: orders.length,
-      data: orders
+      data: orders // Envoie directement les commandes
     });
   } catch (error) {
-    console.error("Error getting buyer orders:", error);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-};
-
-/**
- * Retrieve a single order by its ID.
- */
-export const getOrderById = async (req, res) => {
-  try {
-    const { orderId } = req.params;
-    if (!mongoose.Types.ObjectId.isValid(orderId)) {
-      return res.status(400).json({ success: false, message: "Invalid order ID" });
-    }
-    const order = await Order.findById(orderId)
-      .populate('user', 'name email')
-      .populate('items.product', 'name price images')
-      .populate('items.seller', 'name email');
-
-    if (!order) return res.status(404).json({ success: false, message: "Order not found" });
-    
-    res.status(200).json({ success: true, data: order });
-  } catch (error) {
-    console.error("Error retrieving order:", error);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-};
-
-/**
- * Update the status of an order.
- */
-export const updateOrderStatus = async (req, res) => {
-  try {
-    const { orderId } = req.params;
-    const { status } = req.body;
-    if (!mongoose.Types.ObjectId.isValid(orderId)) {
-      return res.status(400).json({ success: false, message: "Invalid order ID" });
-    }
-    const validStatuses = ['Pending', 'Paid', 'Shipped', 'Delivered', 'Cancelled'];
-    if (!validStatuses.includes(status)) {
-      return res.status(400).json({ success: false, message: "Invalid status value" });
-    }
-    const order = await Order.findByIdAndUpdate(orderId, { status }, { new: true })
-      .populate('user', 'name email')
-      .populate('items.product', 'name price images')
-      .populate('items.seller', 'name email');
-
-    if (!order) return res.status(404).json({ success: false, message: "Order not found" });
-    
-    res.status(200).json({ success: true, data: order, message: "Order status updated" });
-  } catch (error) {
-    console.error("Error updating order status:", error);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-};
-
-/**
- * Cancel an order.
- */
-export const cancelOrder = async (req, res) => {
-  try {
-    const { orderId } = req.params;
-    if (!mongoose.Types.ObjectId.isValid(orderId)) {
-      return res.status(400).json({ 
-        success: false, 
-        message: "Invalid order ID" 
-      });
-    }
-    const order = await Order.findById(orderId);
-    if (!order) {
-      return res.status(404).json({ 
-        success: false, 
-        message: "Order not found" 
-      });
-    }
-
-    // Only allow cancellation if the order is still pending
-    if (order.status !== 'Pending') {
-      return res.status(400).json({ 
-        success: false, 
-        message: "Only pending orders can be cancelled" 
-      });
-    }
-    
-    order.status = 'Cancelled';
-    await order.save();
-
-    await order.populate('user', 'name email')
-               .populate('items.product', 'name price images')
-               .populate('items.seller', 'name email');
-
-    res.status(200).json({ 
-      success: true, 
-      data: order, 
-      message: "Order cancelled" 
+    console.error('Error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erreur serveur'
     });
-  } catch (error) {
-    console.error("Error cancelling order:", error);
-    res.status(500).json({ success: false, message: "Server error", error: error.message });
-  }
-};
-
-/**
- * Retrieve all orders.
- * For admin use.
- */
-export const getAllOrders = async (req, res) => {
-  try {
-    const orders = await Order.find()
-      .populate('user', 'name email')
-      .populate('items.product', 'name price images')
-      .populate('items.seller', 'name email');
-
-    res.status(200).json({ success: true, count: orders.length, data: orders });
-  } catch (error) {
-    console.error("Error retrieving all orders:", error);
-    res.status(500).json({ success: false, message: "Server error" });
   }
 };

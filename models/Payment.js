@@ -1,12 +1,22 @@
-const { Schema: PaySchema, model: PayModel } = require('mongoose');
+import mongoose from 'mongoose';
 
-const paymentSchema = new PaySchema({
-  order: { type: PaySchema.Types.ObjectId, ref: 'Order', required: true },
-  user: { type: PaySchema.Types.ObjectId, ref: 'User', required: true },
+const { Schema } = mongoose;
+
+const paymentSchema = new Schema({
+  vendor: {
+    name: { type: String, required: true },
+    email: { type: String, required: true },
+    bankAccount: String
+  },
   amount: { type: Number, required: true },
-  method: String,
-  status: { type: String, enum: ['Initiated','Success','Failed','Refunded'], default: 'Initiated' },
+  method: { type: String, required: true },
+  status: {
+    type: String,
+    enum: ['Initiated', 'Success', 'Failed', 'Refunded'],
+    default: 'Initiated'
+  },
+  reference: { type: String, unique: true },
   transactionDate: { type: Date, default: Date.now }
-});
+}, { timestamps: true });
 
-module.exports = PayModel('Payment', paymentSchema);
+export default mongoose.model('Payment', paymentSchema);
