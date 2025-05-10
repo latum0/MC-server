@@ -1,17 +1,8 @@
-// controllers/orderController.js
 import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 
 /**
  * Create a new order.
- * Expected req.body:
- * {
- *   items: [
- *     { product: "productId", seller: "sellerId", quantity: Number, priceAtPurchase: Number },
- *     ...
- *   ]
- * }
- * The buyer is taken from req.user._id (set by your auth middleware).
  */
 export const createOrder = async (req, res) => {
   try {
@@ -23,13 +14,11 @@ export const createOrder = async (req, res) => {
       });
     }
 
-    // Calculate the total amount: for each item multiply quantity by priceAtPurchase
     let totalAmount = 0;
     items.forEach(item => {
       totalAmount += item.quantity * item.priceAtPurchase;
     });
 
-    // The buyer comes from the auth middleware (req.user._id)
     const buyerId = req.user._id;
     const orderData = {
       user: buyerId,
@@ -38,7 +27,6 @@ export const createOrder = async (req, res) => {
     };
 
     const order = await Order.create(orderData);
-    // Populate necessary fields for the response
     await order.populate('user', 'name email')
                .populate('items.product', 'name price images')
                .populate('items.seller', 'name email');
@@ -52,19 +40,17 @@ export const createOrder = async (req, res) => {
 
 /**
  * Get orders for the currently authenticated seller.
- * Uses req.user._id (set by auth middleware) instead of a URL parameter.
  */
 export const getSellerOrders = async (req, res) => {
   try {
     const sellerId = req.user._id;
     if (!mongoose.Types.ObjectId.isValid(sellerId)) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
-        message: "Invalid seller ID" 
+        message: "Invalid seller ID"
       });
     }
 
-    // Find orders that include items sold by this seller
     const orders = await Order.find({ 'items.seller': sellerId })
       .populate('user', 'name email')
       .populate('items.product', 'name price images')
@@ -217,3 +203,5 @@ export const getAllOrders = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
+
+// Explicit re-export block - ensures all functions are available as named exports

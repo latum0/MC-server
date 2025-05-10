@@ -1,5 +1,5 @@
-// routes/orderRoutes.js
 import express from 'express';
+import { auth } from '../middlewares/auth.js';
 import { 
   createOrder,
   getSellerOrders,
@@ -9,18 +9,20 @@ import {
   cancelOrder,
   getAllOrders
 } from '../controllers/orderController.js';
-import { auth } from '../middlewares/auth.js';
 
 const router = express.Router();
 
-// Create a new order (buyer creates an order)
+// Buyer creates an order
 router.post('/', auth, createOrder);
 
-// Get all orders (admin use)
+// For admin to retrieve all orders
 router.get('/', auth, getAllOrders);
 
 // Get orders for the currently authenticated seller
 router.get('/seller', auth, getSellerOrders);
+
+// Alternatively, if a seller ID is provided in URL
+router.get('/seller/:sellerId', getSellerOrders);
 
 // Get orders for the currently authenticated buyer
 router.get('/buyer', auth, getBuyerOrders);
