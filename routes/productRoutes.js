@@ -1,24 +1,22 @@
 // routes/productRoutes.js
-
-import express from 'express';
-
-// ✅ Make sure these imports match exactly what's exported
+import express from "express";
 import {
   createProduct,
   deleteProduct,
   getProductById,
   getProducts,
   getProductsBySeller,
-  updateProduct
-} from '../controllers/productController.js';
+  updateProduct,
+} from "../controllers/productController.js";
+import { auth } from "../middlewares/auth.js";
 
 const router = express.Router();
 
-router.get('/', getProducts);
-router.get('/seller/:sellerId', getProductsBySeller); // Will be updated later
-router.get('/:id', getProductById);
-router.post('/', createProduct);
-router.put('/:id', updateProduct);
-router.delete('/:id', deleteProduct);
+router.get("/", getProducts);
+router.get("/seller", auth, getProductsBySeller); // Protected route for seller products
+router.get("/:id", getProductById);
+router.post("/", auth, createProduct);
+router.put("/:id", auth, updateProduct);
+router.delete("/:id", auth, deleteProduct);
 
 export default router;

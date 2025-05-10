@@ -1,95 +1,196 @@
 import mongoose from 'mongoose';
-import bcrypt from 'bcryptjs';
-import User from './models/User.js';
-import Product from './models/Product.js';
-import Order from './models/Order.js';
-import 'dotenv/config';
 
-async function seedOrders() {
-  try {
-    // 1. Connect to MongoDB
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log('✔️ Connected to MongoDB');
+// Replace this with your actual connection string
+const MONGODB_URI = 'mongodb+srv://mohamedhmm001:TjdlGZJdQqgfYoRl@cluster0.m19jwdf.mongodb.net/MC?retryWrites=true&w=majority&appName=Cluster0';
 
-    // 2. Clear only orders (keep users and products)
-    await Order.deleteMany();
-    console.log('🗑 Cleared orders collection');
+// Target seller ID
+const sellerId = new mongoose.Types.ObjectId('681cdb75bf071c36025b9d4b');
 
-    // 3. Get existing users and products
-    const buyerId = new mongoose.Types.ObjectId('680becbed8e2df4e5773466b');
-    const sellerId = new mongoose.Types.ObjectId('680becbed8e2df4e5773466c');
-    
-    const products = await Product.find({ user: sellerId });
-    const buyer = await User.findById(buyerId);
-    const seller = await User.findById(sellerId);
-
-    if (!buyer || !seller) {
-      throw new Error('Buyer or seller not found in database');
-    }
-
-    // 4. Create sample orders
-    const orders = await Order.insertMany([
-      {
-        user: buyerId,
-        items: [
-          {
-            product: products[0]._id, // NZXT Case
-            seller: sellerId,
-            quantity: 2,
-            priceAtPurchase: products[0].price
-          },
-          {
-            product: products[1]._id, // AMD Processor
-            seller: sellerId,
-            quantity: 1,
-            priceAtPurchase: products[1].price
-          }
-        ],
-        totalAmount: (products[0].price * 2) + products[1].price,
-        status: 'Pending'
-      },
-      {
-        user: buyerId,
-        items: [
-          {
-            product: products[3]._id, // Corsair PSU
-            seller: sellerId,
-            quantity: 3,
-            priceAtPurchase: products[3].price
-          }
-        ],
-        totalAmount: products[3].price * 3,
-        status: 'Shipped'
-      },
-      {
-        user: buyerId,
-        items: [
-          {
-            product: products[6]._id, // NVIDIA GPU
-            seller: sellerId,
-            quantity: 1,
-            priceAtPurchase: products[6].price
-          },
-          {
-            product: products[2]._id, // Samsung SSD
-            seller: sellerId,
-            quantity: 2,
-            priceAtPurchase: products[2].price
-          }
-        ],
-        totalAmount: products[6].price + (products[2].price * 2),
-        status: 'Delivered'
-      }
-    ]);
-
-    console.log(`📦 Created ${orders.length} orders for testing`);
-    console.log('\n🎉 Order seeding completed!');
-    process.exit(0);
-
-  } catch (err) {
-    console.error('❌ Order seeding failed:', err);
-    process.exit(1);
+const products = [
+  {
+    name: "NZXT H7 Elite Mid Tower Case",
+    description: "Mid-tower PC case with tempered glass panels, excellent airflow, and cable management.",
+    price: 179.99,
+    salePrice: null,
+    stock: 30,
+    isAvailable: true,
+    category: "Electronics",
+    tags: ["pc-case", "chassis", "gaming"],
+    image: ["https://m.media-amazon.com/images/I/51NiFmcBGyL._AC_UF894,1000_QL80_.jpg"],
+    rating: 4,
+    reviews: [{
+      userId: new mongoose.Types.ObjectId('680becbed8e2df4e5773466b'),
+      rating: 4,
+      comment: "Looks sleek and has great airflow, but a bit heavy.",
+      createdAt: new Date(1698710400000),
+    }],
+    createdAt: new Date(1745611966392),
+    updatedAt: new Date(1745611966392),
+    user: sellerId,
+  },
+  {
+    name: "AMD Ryzen 9 7950X",
+    description: "16-core, 32-thread high-performance desktop processor with boosted clock speeds up to 5.7GHz.",
+    price: 699.99,
+    salePrice: 649.99,
+    stock: 20,
+    isAvailable: true,
+    category: "Electronics",
+    tags: ["cpu", "processor", "pc-build"],
+    image: ["https://trivico.la/images/products/detail/AMD-Ryzen-9-7950X-DTA308.jpg"],
+    rating: 5,
+    reviews: [{
+      userId: new mongoose.Types.ObjectId('680becbed8e2df4e5773466d'),
+      rating: 5,
+      comment: "Incredible performance for gaming and productivity!",
+      createdAt: new Date(1698624000000),
+    }],
+    createdAt: new Date(1745611966393),
+    updatedAt: new Date(1745611966393),
+    user: sellerId,
+  },
+  {
+    name: "Corsair RM850x 850W Gold PSU",
+    description: "Fully modular 850W power supply with 80+ Gold efficiency.",
+    price: 129.99,
+    salePrice: 119.99,
+    stock: 60,
+    isAvailable: true,
+    category: "Electronics",
+    tags: ["psu", "power-supply", "pc-build"],
+    image: ["https://images.anandtech.com/doci/13220/CORSAIR_RM850X_01.jpg"],
+    rating: 5,
+    reviews: [{
+      userId: new mongoose.Types.ObjectId('680becbed8e2df4e5773466d'),
+      rating: 5,
+      comment: "Reliable and quiet PSU for my rig.",
+      createdAt: new Date(1698451200000),
+    }],
+    createdAt: new Date(1745611966394),
+    updatedAt: new Date(1745611966394),
+    user: sellerId,
+  },
+  {
+    name: "Corsair Vengeance LPX 32GB DDR5",
+    description: "32GB DDR5 RAM with speeds up to 6000MHz for high-performance systems.",
+    price: 199.99,
+    salePrice: 179.99,
+    stock: 50,
+    isAvailable: true,
+    category: "Electronics",
+    tags: ["ram", "memory", "pc-build"],
+    image: ["https://img.overclockers.co.uk/images/MEM-CRS-01177/199c39eee682e20eb50529972d05cd6c.jpg"],
+    rating: 5,
+    reviews: [{
+      userId: new mongoose.Types.ObjectId('680becbed8e2df4e5773466d'),
+      rating: 5,
+      comment: "Fast and reliable memory for my build.",
+      createdAt: new Date(1698278400000),
+    }],
+    createdAt: new Date(1745611966394),
+    updatedAt: new Date(1745611966394),
+    user: sellerId,
+  },
+  {
+    name: "ASUS ROG Strix Z790-E Gaming WiFi",
+    description: "High-end motherboard with PCIe 5.0 support and built-in WiFi 6E.",
+    price: 449.99,
+    salePrice: null,
+    stock: 35,
+    isAvailable: true,
+    category: "Electronics",
+    tags: [],
+    image: ["https://dlcdnwebimgs.asus.com/gain/A14B0E0C-2EF6-4A28-9E30-089DCE5BF278/w717/h525"],
+    rating: 0,
+    reviews: [],
+    createdAt: new Date(1745611966395),
+    updatedAt: new Date(1745611966395),
+    user: sellerId,
+  },
+  {
+    name: "NZXT Kraken X63 RGB Liquid Cooler",
+    description: "Liquid CPU cooler with RGB lighting and efficient cooling performance.",
+    price: 149.99,
+    salePrice: null,
+    stock: 40,
+    isAvailable: true,
+    category: "Electronics",
+    tags: ["cpu-cooler", "cooling", "rgb"],
+    image: ["https://www.maxframe.dz/gla-adminer/uploads/image/672893982EA5E.jpg"],
+    rating: 4,
+    reviews: [{
+      userId: new mongoose.Types.ObjectId('680becbed8e2df4e5773466b'),
+      rating: 4,
+      comment: "Keeps my CPU cool and looks great!",
+      createdAt: new Date(1698364800000),
+    }],
+    createdAt: new Date(1745611966394),
+    updatedAt: new Date(1745611966394),
+    user: sellerId,
+  },
+  {
+    name: "NVIDIA GeForce RTX 4090",
+    description: "High-performance GPU with ray tracing and AI acceleration.",
+    price: 1599.99,
+    salePrice: null,
+    stock: 25,
+    isAvailable: true,
+    category: "Electronics",
+    tags: ["gpu", "graphics-card", "gaming"],
+    image: ["https://www.club386.com/wp-content/uploads/2022/09/4090-FE.jpg"],
+    rating: 5,
+    reviews: [{
+      userId: new mongoose.Types.ObjectId('680becbed8e2df4e5773466b'),
+      rating: 5,
+      comment: "Best GPU for 4K gaming!",
+      createdAt: new Date(1698105600000),
+    }],
+    createdAt: new Date(1745611966395),
+    updatedAt: new Date(1745611966395),
+    user: sellerId,
+  },
+  {
+    name: "ASUS ROG Strix Z790-E Gaming WiFi",
+    description: "High-end motherboard with PCIe 5.0 support and built-in WiFi 6E.",
+    price: 449.99,
+    salePrice: 399.99,
+    stock: 35,
+    isAvailable: true,
+    category: "Electronics",
+    tags: ["motherboard", "pc-build", "gaming"],
+    image: ["https://dlcdnwebimgs.asus.com/gain/A14B0E0C-2EF6-4A28-9E30-089DCE5BF278/w717/h525"],
+    rating: 4,
+    reviews: [{
+      userId: new mongoose.Types.ObjectId('680becbed8e2df4e5773466d'),
+      rating: 4,
+      comment: "Great features but a bit pricey.",
+      createdAt: new Date(1698192000000),
+    }],
+    createdAt: new Date(1745611966395),
+    updatedAt: new Date(1745611966395),
+    user: sellerId,
   }
-}
+];
 
-seedOrders();
+// Define schema with strict: false to allow any shape
+const productSchema = new mongoose.Schema({}, { strict: false });
+const Product = mongoose.model('Product', productSchema, 'products');
+
+// Seed function
+const seedProducts = async () => {
+  try {
+    await mongoose.connect(MONGODB_URI, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    });
+    console.log('Connected to MongoDB');
+
+    await Product.insertMany(products);
+    console.log('Products inserted successfully!');
+    await mongoose.disconnect();
+  } catch (err) {
+    console.error('Error:', err);
+  }
+};
+
+seedProducts();

@@ -1,144 +1,107 @@
 // controllers/userController.js
-import User from '../models/User.js';
-import bcrypt from 'bcrypt';
+import dotenv from 'dotenv';
+dotenv.config();
+
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
 
+const JWT_SECRET = process.env.JWT_SECRET || 'supersecret';
 
-
-// Fonction pour se connecter
-export const loginUser = async (req, res) => {
-  const { email, password } = req.body;
-
-  try {
-    const user = await User.findOne({ email });
-    if (!user) return res.status(404).json({ message: "Utilisateur non trouvé" });
-
-    const isMatch = await bcrypt.compare(password, user.passwordHash);
-    if (!isMatch) return res.status(401).json({ message: "Mot de passe incorrect" });
-
-    // Ajoute ce log pour vérifier la clé secrète
-    console.log('JWT_SECRET:', process.env.JWT_SECRET); // Cela va afficher la clé secrète dans la console
-
-    const token = jwt.sign(
-      { id: user._id, email: user.email },
-      process.env.JWT_SECRET,  // Utilisation de la variable d'environnement
-      { expiresIn: '1d' }
-    );
-
-    res.status(200).json({
-      token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role
-      }
-    });
-  } catch (err) {
-    console.error('Erreur serveur:', err);  // Affiche l'erreur complète dans la console
-    res.status(500).json({ message: "Erreur serveur", error: err.message });
-  }
+// Generate token using same payload format.
+const generateAuthToken = (user) => {
+  return jwt.sign(
+    { user: { id: user._id, role: user.role } },
+    JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }
+  );
 };
 
-// Fonction pour s'inscrire
-
+// POST /signup
 export const registerUser = async (req, res) => {
-  const { name, email, password } = req.body;
-
   try {
-    // Vérifier si l'utilisateur existe déjà
+    const { name, email, password, role, address, phone } = req.body;
     const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ message: "L'utilisateur existe déjà" });
-    }
+    if (existingUser) 
+      return res.status(400).json({ message: 'User already exists' });
 
-    // Hachage du mot de passe
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    // Création de l'utilisateur
-    const newUser = new User({
+    const user = new User({
       name,
       email,
-      passwordHash: hashedPassword,
+      passwordHash: await bcrypt.hash(password, 10),
+      role,
+      address,
+      phone
     });
-
-    // Sauvegarde de l'utilisateur dans la base de données
-    const savedUser = await newUser.save();
-
-    // Création du token JWT
-    const token = jwt.sign(
-      { id: savedUser._id, email: savedUser.email },
-      process.env.JWT_SECRET,
-      { expiresIn: '1d' }
-    );
-
-    // Retourner la réponse avec le token et les informations de l'utilisateur
-    res.status(201).json({
-      token,
-      user: {
-        id: savedUser._id,
-        name: savedUser.name,
-        email: savedUser.email,
-      },
-    });
-  } catch (err) {
-    console.error('Erreur serveur:', err);
-    res.status(500).json({ message: "Erreur serveur", error: err.message });
+    await user.save();
+    res.status(201).json({ message: 'User created successfully' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
   }
 };
-// Fonction pour récupérer tous les utilisateurs
+
+// POST /login
+export const loginUser = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const user = await User.findOne({ email });
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+      return res.status(400).json({ message: 'Invalid credentials' });
+    }
+    const { passwordHash, ...userData } = user.toObject();
+    res.json({ token: generateAuthToken(user), user: userData });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// GET /profile (Get User Profile)
+export const getUserProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select('-passwordHash');
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    res.json(user);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message || error });
+  }
+};
+
+// GET /clients
 export const getAllUsers = async (req, res) => {
   try {
-    const users = await User.find().select('-passwordHash');  // Assure-toi que tu récupères les données correctement
-    res.status(200).json(users);  // Répond avec les utilisateurs
-  } catch (err) {
-    console.error('Erreur serveur:', err);
-    res.status(500).json({ message: "Erreur serveur", error: err.message });
-  }
-};
-const handleUpdateClient = async (clientId, newStatus) => {
-  try {
-    const response = await fetch(`/api/clients/${clientId}/status`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ status: newStatus }),
-    });
-    
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error('Erreur lors de la modification:', data);
-      throw new Error(data.message || 'Erreur inconnue');
-    }
-
-    console.log('Client mis à jour:', data);
-    // Mettre à jour l'état local ou effectuer d'autres actions ici
-  } catch (err) {
-    console.error('Erreur lors de la modification:', err);
+    const users = await User.find().select('-passwordHash');
+    res.json(users);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message || error });
   }
 };
 
+// PUT /:id (Update User Status)
 export const updateUserStatus = async (req, res) => {
-  const { id } = req.params;
-  const { status } = req.body;
-
   try {
-    const updatedUser = await User.findByIdAndUpdate(
-      id,
-      { status },
-      { new: true }
-    ).select('-passwordHash');
+    const { id } = req.params;
+    const { status } = req.body;
 
-    if (!updatedUser) {
-      return res.status(404).json({ message: "Utilisateur non trouvé" });
-    }
+    const user = await User.findByIdAndUpdate(id, { status }, { new: true });
+    if (!user)
+      return res.status(404).json({ message: 'User not found' });
 
-    res.status(200).json(updatedUser);
-  } catch (err) {
-    console.error("Erreur lors de la mise à jour du statut :", err);
-    res.status(500).json({ message: "Erreur serveur", error: err.message });
+    res.json({ message: 'Status updated', user });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message || error });
+  }
+};
+
+// DELETE /:id (Delete User)
+export const deleteUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await User.findByIdAndDelete(id);
+    if (!user)
+      return res.status(404).json({ message: 'User not found' });
+
+    res.json({ message: 'User deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message || error });
   }
 };
