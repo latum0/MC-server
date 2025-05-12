@@ -18,7 +18,7 @@ export const addToCart = async (req, res) => {
       const existingItem = cart.items.find(item => item.product.toString() === productId);
 
       if (existingItem) {
-        existingItem.quantity += quantity;
+        existingItem.quantity += parseInt(quantity);
       } else {
         cart.items.push({ product: productId, quantity });
       }

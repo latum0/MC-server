@@ -6,38 +6,71 @@ import Order from '../models/Order.js';
  */
 export const createOrder = async (req, res) => {
   try {
-    const { items } = req.body;
+    console.log("Données reçues:", req.body); // Debug 1
+    
+    const { items, shippingInfo, paymentMethod } = req.body;
+    
+    // Validation approfondie
     if (!items || !Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Order must contain at least one item"
-      });
+      console.log("Erreur: Panier vide"); // Debug 2
+      return res.status(400).json({ error: "Le panier est vide" });
     }
 
-    let totalAmount = 0;
-    items.forEach(item => {
-      totalAmount += item.quantity * item.priceAtPurchase;
+    // Vérification des items
+    for (const item of items) {
+      if (!mongoose.Types.ObjectId.isValid(item.product)) {
+        console.log("Erreur: Product ID invalide", item.product); // Debug 3
+        return res.status(400).json({ error: `Product ID invalide: ${item.product}` });
+      }
+      if (!item.priceAtPurchase || isNaN(item.priceAtPurchase)) {
+        console.log("Erreur: Prix manquant ou invalide", item); // Debug 4
+        return res.status(400).json({ error: "Prix manquant ou invalide" });
+      }
+    }
+
+    // Calcul du montant total
+    const totalAmount = items.reduce((total, item) => {
+      return total + (item.priceAtPurchase * item.quantity);
+    }, 0);
+
+    console.log("Création de la commande avec:", { // Debug 5
+      user: req.user._id,
+      items,
+      shippingInfo,
+      paymentMethod,
+      totalAmount
     });
 
-    const buyerId = req.user._id;
-    const orderData = {
-      user: buyerId,
-      items,
-      totalAmount
-    };
+    const order = new Order({
+      user: req.user._id,
+      items: items.map(item => ({
+        product: item.product,
+        quantity: item.quantity,
+        priceAtPurchase: item.priceAtPurchase,
+        seller: item.seller || req.user._id // Fallback au buyer si seller non spécifié
+      })),
+      shippingInfo,
+      paymentMethod,
+      totalAmount,
+      status: 'Pending'
+    });
 
-    const order = await Order.create(orderData);
-    await order.populate('user', 'name email')
-               .populate('items.product', 'name price images')
-               .populate('items.seller', 'name email');
+    const savedOrder = await order.save();
+    console.log("Commande sauvegardée:", savedOrder._id); // Debug 6
 
-    res.status(201).json({ success: true, data: order });
+    res.status(201).json({
+      success: true,
+      orderId: savedOrder._id
+    });
+
   } catch (error) {
-    console.error("Error creating order:", error);
-    res.status(500).json({ success: false, message: "Server error", error: error.message });
+    console.error("Erreur complète:", error); // Debug 7
+    res.status(500).json({
+      error: error.message,
+      stack: error.stack // Aide au debug
+    });
   }
 };
-
 /**
  * Get orders for the currently authenticated seller.
  */
