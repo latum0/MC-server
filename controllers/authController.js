@@ -1,7 +1,7 @@
 // controllers/authController.js
 import dotenv from 'dotenv';
 dotenv.config();
-
+//git
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -33,12 +33,12 @@ export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
-    
-    if (!user) 
+
+    if (!user)
       return res.status(400).json({ message: "Invalid credentials" });
-    
+
     const isMatch = await bcrypt.compare(password, user.passwordHash);
-    if (!isMatch) 
+    if (!isMatch)
       return res.status(400).json({ message: "Invalid credentials" });
 
     const payload = { user: { id: user._id, role: user.role } };
